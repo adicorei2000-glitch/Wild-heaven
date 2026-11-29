@@ -29,21 +29,30 @@ Uzbek, English, Russian and Korean.
   with sorting (price, rating)
 - **Villa page** with an image gallery, amenities, a location map, reviews and live
   price calculation
-- **Availability calendar**: booked dates are disabled; the check-out day stays free
-  for the next guest
+- **Availability calendar**: booked and blocked days are disabled and highlighted in
+  red with a legend; the check-out day stays free for the next guest
+- **Minimum nights** per villa, enforced by the database
 - **Booking & payment**: a new booking holds the dates as *pending*, then the guest
-  pays with Stripe Checkout and the booking becomes *confirmed* automatically
-- **Booking emails** (new booking, confirmed, cancelled) in the guest's language
-- **My bookings**: status badges, pay later, cancel your own bookings
-- **Reviews & ratings**: only guests with a finished stay can review; the villa
-  rating is the average of reviews
+  pays with Stripe Checkout and the booking becomes *confirmed* automatically.
+  Unpaid bookings are cancelled after 12 hours so the dates are released
+- **Booking emails** (new booking, confirmed, payment received, cancelled) in the
+  guest's language
+- **My bookings**: status badges, pay later, change dates, printable receipt, a chat
+  with the host for each booking, cancel your own bookings
+- **Reviews & ratings**: only guests with a finished stay can review (with up to
+  3 photos); the villa rating is the average of reviews
 - **Accounts**: sign up, log in, forgot / reset password, profile (name, password)
 - **Favorites**, **dark mode** and **4 languages** (uz / en / ru / ko)
 
 **For admins** (`/admin`)
 
-- Confirm, reject, cancel or restore bookings (with the guest's email and payment status)
-- Add, edit and delete villas, upload photos and set map coordinates
+- **Bookings**: confirm, reject, cancel or restore bookings (with the guest's email and
+  payment status) and refund a paid booking through Stripe
+- **Calendar**: a monthly view of bookings and blocked dates for each villa
+- **Villas**: add, edit and delete villas, upload photos, set map coordinates and the
+  minimum nights
+- **Blocked dates**: close a villa for chosen days
+- **Stats**: bookings by status, revenue, refunds, nights booked and top villas
 
 ## Tech stack
 
@@ -53,7 +62,8 @@ Uzbek, English, Russian and Korean.
 | UI | Tailwind CSS 4, shadcn/ui (Radix), lucide-react, react-day-picker, OpenStreetMap |
 | Backend | Supabase (Postgres, Auth, Storage, Edge Functions, Row Level Security) |
 | Payments & email | Stripe Checkout (test mode), Resend |
-| Tooling | Oxlint, GitHub Actions (CI + GitHub Pages) |
+| Tooling | Oxlint, Vitest, GitHub Actions (CI + GitHub Pages) |
+| Hosting | GitHub Pages and Vercel |
 
 ## Getting started
 
@@ -80,6 +90,22 @@ once as the first step because it creates the original base schema):
 8. `08_villa_coordinates.sql`: map coordinates
 9. `09_availability_and_images.sql`: free-date search and villa photo storage
 10. `10_payments.sql`: payment columns
+11. `11_expire_unpaid.sql`: cancel unpaid bookings after 12 hours (`pg_cron`)
+12. `12_refunds.sql`: refund columns
+13. `13_admin_stats.sql`: admin statistics
+14. `14_review_images.sql`: photos in reviews
+15. `15_blocked_dates.sql`: blocked dates
+16. `16_change_booking_dates.sql`: changing booking dates
+17. `17_booking_messages.sql`: chat for each booking
+18. `18_security_hardening.sql`: stricter grants and booking limits
+19. `19_booking_created_email_once.sql`: one "new booking" email per booking
+20. `20_min_nights.sql`: minimum nights per villa
+
+> **Heads-up:** files `12`, `13` and `15`–`20` are not complete yet. They record
+> changes that were applied to the live project through Supabase migrations, but
+> most of the function and table definitions are not in the files. A brand-new
+> database therefore can't be fully rebuilt from this repository yet; exporting the
+> live schema into these files is on the roadmap below.
 
 **First admin.** Sign up on the site, then run in the SQL Editor (use your own email):
 
@@ -90,7 +116,7 @@ on conflict do nothing;
 ```
 
 **Edge Functions** (in [`supabase/functions`](supabase/functions)): deploy
-`notify-booking`, `create-checkout` and `verify-payment`. (`stripe-webhook` is optional:
+`notify-booking`, `create-checkout`, `verify-payment` and `refund-booking`. (`stripe-webhook` is optional:
 payments are verified when the guest returns to the site.) Set these in
 Supabase → Edge Functions → Secrets:
 
@@ -121,6 +147,7 @@ npm run dev              # http://localhost:5173
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Lint with Oxlint |
+| `npm test` | Run the unit tests (Vitest) |
 
 ## How it works
 
@@ -152,8 +179,9 @@ src/
 ├── lib/               supabase client, villas, reviews, payments, notify, hooks
 └── pages/             Home, villa details, auth pages, my bookings, favorites,
                        profile, admin, about
-supabase/              SQL files 02-10 + setup.sql, and Edge Functions
-.github/workflows/     CI (lint, type-check, build) and GitHub Pages deployment
+supabase/              SQL files 02-20 + setup.sql, and Edge Functions
+vercel.json            SPA rewrites and security headers for Vercel
+.github/workflows/     CI (lint, tests, type-check, build) and GitHub Pages deployment
 ```
 
 ## Deployment
@@ -165,11 +193,20 @@ repository secrets: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
 access is controlled by Row Level Security. Never use the `service_role` key in
 this project.
 
+The same app also runs on **Vercel** (https://wild-heaven-5f7f.vercel.app/). To
+deploy it there, import the repository, set the same two environment variables and
+add the Vercel URL to the `ALLOWED_ORIGINS` secret so the return from Stripe is
+allowed. [`vercel.json`](vercel.json) rewrites deep links such as `/villa/3` to
+`index.html` and adds security headers.
+
 ## Roadmap
 
 - Sign in with Google (code is ready on the `google-login` branch, needs Google OAuth setup)
 - Live payments (requires a verified Stripe account)
-- Confirmation email after a successful payment
+- Emails to guests other than the owner (requires a verified sending domain in Resend)
+- Export the full live database schema into `supabase/`, so a new project can be set
+  up from this repository alone
+- Seasonal price calendar, promo codes and iCal sync
 
 ---
 
@@ -180,12 +217,14 @@ qilish uchun veb-ilova. React, TypeScript va Supabase bilan yozilgan.
 
 - Villalarni qidirish: davlat, mehmonlar soni, narx va bo'sh sanalar bo'yicha
 - Band sanalar kalendarda ko'rinadi, ikki marta bron qilib bo'lmaydi
-- Bron statusi, Stripe orqali to'lov (test rejimi), email xabarlar
-- Sharhlar va reyting, xarita, sevimlilar, profil, qorong'u rejim
+- Villa uchun minimal kechalar soni, bron sanasini o'zgartirish, chek, bron bo'yicha chat
+- Bron statusi, Stripe orqali to'lov (test rejimi), to'lanmagan bron 12 soatdan keyin bekor bo'ladi, email xabarlar
+- Sharhlar va reyting (rasmlar bilan), xarita, sevimlilar, profil, qorong'u rejim
 - 4 til: o'zbekcha, inglizcha, ruscha, koreyscha
-- Admin panel: bronlarni tasdiqlash, villalarni boshqarish va rasm yuklash
+- Admin panel: bronlarni tasdiqlash va pulni qaytarish, oylik kalendar, sanalarni yopish, statistika, villalarni boshqarish va rasm yuklash
 
 Ishga tushirish: `npm install`, `.env.example` dan `.env` yarating, Supabase'da
-`supabase/setup.sql` va undan keyin `02`–`10` raqamli SQL fayllarni tartib bilan
-ishga tushiring, birinchi adminni qo'shing, keyin `npm run dev`. Batafsil yo'riqnoma
+`supabase/setup.sql` va undan keyin `02`–`20` raqamli SQL fayllarni tartib bilan
+ishga tushiring (diqqat: `12`, `13` va `15`–`20` fayllar hozircha to'liq emas, yuqoridagi
+eslatmaga qarang), birinchi adminni qo'shing, keyin `npm run dev`. Batafsil yo'riqnoma
 yuqorida (inglizcha).
