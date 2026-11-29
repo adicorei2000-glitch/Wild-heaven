@@ -76,36 +76,13 @@ npm install
 cp .env.example .env     # then fill in your Supabase URL and anon key
 ```
 
-**Set up the database.** Open Supabase → SQL Editor and run these files **in order**
-(each is safe to run more than once, except `setup.sql`, which should be run only
-once as the first step because it creates the original base schema):
-
-1. [`supabase/setup.sql`](supabase/setup.sql): tables, seed villas and base security rules
-2. `02_booking_status.sql`: booking status and `cancel_booking()`
-3. `03_more_villas.sql`: four more sample villas
-4. `04_security.sql`: security fix
-5. `05_admin.sql`: admin panel (`admins` table, admin policies and functions)
-6. `06_booking_lang.sql`: guest language for emails
-7. `07_reviews.sql`: reviews and automatic rating
-8. `08_villa_coordinates.sql`: map coordinates
-9. `09_availability_and_images.sql`: free-date search and villa photo storage
-10. `10_payments.sql`: payment columns
-11. `11_expire_unpaid.sql`: cancel unpaid bookings after 12 hours (`pg_cron`)
-12. `12_refunds.sql`: refund columns
-13. `13_admin_stats.sql`: admin statistics
-14. `14_review_images.sql`: photos in reviews
-15. `15_blocked_dates.sql`: blocked dates
-16. `16_change_booking_dates.sql`: changing booking dates
-17. `17_booking_messages.sql`: chat for each booking
-18. `18_security_hardening.sql`: stricter grants and booking limits
-19. `19_booking_created_email_once.sql`: one "new booking" email per booking
-20. `20_min_nights.sql`: minimum nights per villa
-
-> **Heads-up:** files `12`, `13` and `15`–`20` are not complete yet. They record
-> changes that were applied to the live project through Supabase migrations, but
-> most of the function and table definitions are not in the files. A brand-new
-> database therefore can't be fully rebuilt from this repository yet; exporting the
-> live schema into these files is on the roadmap below.
+**Set up the database.** Create a Supabase project, then in the SQL Editor run
+[`supabase/setup.sql`](supabase/setup.sql) once (the baseline schema), followed by every
+file in [`supabase/migrations/`](supabase/migrations) in filename order, or use
+`supabase db push`. These migrations are exact copies of the ones applied to the live
+project. See [`supabase/migrations/README.md`](supabase/migrations/README.md) for the
+caveats (`pg_cron`, a hardcoded project URL in one file, an optional `rls_auto_enable`
+step). The order has not been tested on a blank database yet.
 
 **First admin.** Sign up on the site, then run in the SQL Editor (use your own email):
 
@@ -179,7 +156,7 @@ src/
 ├── lib/               supabase client, villas, reviews, payments, notify, hooks
 └── pages/             Home, villa details, auth pages, my bookings, favorites,
                        profile, admin, about
-supabase/              SQL files 02-20 + setup.sql, and Edge Functions
+supabase/              setup.sql, migrations/, and Edge Functions
 vercel.json            SPA rewrites and security headers for Vercel
 .github/workflows/     CI (lint, tests, type-check, build) and GitHub Pages deployment
 ```
@@ -204,8 +181,7 @@ allowed. [`vercel.json`](vercel.json) rewrites deep links such as `/villa/3` to
 - Sign in with Google (code is ready on the `google-login` branch, needs Google OAuth setup)
 - Live payments (requires a verified Stripe account)
 - Emails to guests other than the owner (requires a verified sending domain in Resend)
-- Export the full live database schema into `supabase/`, so a new project can be set
-  up from this repository alone
+- Test the `setup.sql` + `migrations/` rebuild on a blank Supabase project
 - Seasonal price calendar, promo codes and iCal sync
 
 ---
@@ -224,7 +200,6 @@ qilish uchun veb-ilova. React, TypeScript va Supabase bilan yozilgan.
 - Admin panel: bronlarni tasdiqlash va pulni qaytarish, oylik kalendar, sanalarni yopish, statistika, villalarni boshqarish va rasm yuklash
 
 Ishga tushirish: `npm install`, `.env.example` dan `.env` yarating, Supabase'da
-`supabase/setup.sql` va undan keyin `02`–`20` raqamli SQL fayllarni tartib bilan
-ishga tushiring (diqqat: `12`, `13` va `15`–`20` fayllar hozircha to'liq emas, yuqoridagi
-eslatmaga qarang), birinchi adminni qo'shing, keyin `npm run dev`. Batafsil yo'riqnoma
+`supabase/setup.sql` va undan keyin `supabase/migrations/` ichidagi fayllarni nomi bo'yicha tartib bilan
+ishga tushiring (hali bo'sh bazada sinalmagan), birinchi adminni qo'shing, keyin `npm run dev`. Batafsil yo'riqnoma
 yuqorida (inglizcha).
