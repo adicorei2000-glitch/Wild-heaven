@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStrongPassword } from "./password";
+import { isStrongPassword } from "../../src/lib/password";
 
 describe("isStrongPassword", () => {
   it("rejects short, letters-only, digits-only and too long passwords", () => {

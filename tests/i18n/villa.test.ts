@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TFunction } from "i18next";
-import { amenityName, countryName, villaText } from "./villa";
+import { amenityName, countryName, villaText } from "../../src/i18n/villa";
 
 // t() ning soddalashtirilgan nusxasi: kalit bo'lmasa defaultValue qaytaradi
 const dict: Record<string, string> = {

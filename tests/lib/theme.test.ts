@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getTheme } from "./theme";
+import { getTheme } from "../../src/lib/theme";
 
 function stubBrowser(saved: string | null, prefersDark: boolean) {
   vi.stubGlobal("localStorage", { getItem: () => saved, setItem: () => {} });

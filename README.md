@@ -158,6 +158,7 @@ src/
                        profile, admin, about
 supabase/              setup.sql, migrations/, and Edge Functions
 vercel.json            SPA rewrites and security headers for Vercel
+tests/                 Vitest unit tests
 .github/workflows/     CI (lint, tests, type-check, build) and GitHub Pages deployment
 ```
 
@@ -183,6 +184,25 @@ allowed. [`vercel.json`](vercel.json) rewrites deep links such as `/villa/3` to
 - Emails to guests other than the owner (requires a verified sending domain in Resend)
 - Test the `setup.sql` + `migrations/` rebuild on a blank Supabase project
 - Seasonal price calendar, promo codes and iCal sync
+
+---
+
+## Team
+
+Solo project: Abdurahmon Abdullayev ([@adicorei2000-glitch](https://github.com/adicorei2000-glitch)).
+
+## Documentation
+
+See [docs/README.md](docs/README.md).
+
+## AI use
+
+AI assistants (mainly Claude; also Gemini for planning) were used to write code and documentation.
+Details are in [AI_LOG.md](AI_LOG.md).
+
+## License
+
+[MIT](LICENSE)
 
 ---
 
