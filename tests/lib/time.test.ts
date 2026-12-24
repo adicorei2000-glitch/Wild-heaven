@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatTime, normalizeTime } from "./time";
+import { formatTime, normalizeTime } from "../../src/lib/time";
 
 describe("time helpers", () => {
   it("formats noon and 1 AM per language", () => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import uz from "./locales/uz.json";
-import en from "./locales/en.json";
-import ru from "./locales/ru.json";
-import ko from "./locales/ko.json";
+import uz from "../../src/i18n/locales/uz.json";
+import en from "../../src/i18n/locales/en.json";
+import ru from "../../src/i18n/locales/ru.json";
+import ko from "../../src/i18n/locales/ko.json";
 
 const locales = { uz, en, ru, ko } as const;
 
